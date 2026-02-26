@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今晚吃什么 - 随机转盘抽奖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 42px;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .wheel-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #ffd3d3;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .tips {
+            font-size: 14px;
+            color: #888;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        button {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            margin: 10px 0;
+        }
+
+        button:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+            box-shadow: 0 0 0 8px #fff, 0 0 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .wheel-item {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 40px;
+            background: #ff6b6b;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+        }
+
+        .result-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .result {
+            font-size: 28px;
+            color: #ff6b6b;
+            font-weight: bold;
+            min-height: 40px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fff5f5;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .spinning {
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+
+        .history {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .history h3 {
+            margin-bottom: 10px;
+            color: #ff6b6b;
+        }
+
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: #fff5f5;
+            border-radius: 10px;
+        }
+
+        .history-item {
+            padding: 5px 0;
+            border-bottom: 1px dashed #ffd3d3;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .wheel-container {
+                width: 250px;
+                height: 250px;
+            }
+            
+            h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>今晚吃什么？</h1>
+            <p class="subtitle">输入选项，转动转盘，让命运决定你的晚餐！</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2>输入选项</h2>
+                <textarea id="options" placeholder="请输入选项，每行一个&#10;例如：&#10;火锅&#10;烤肉&#10;披萨&#10;寿司&#10;麻辣烫&#10;炒菜">火锅
+烤肉
+披萨
+寿司
+麻辣烫
+炒菜
+拉面
+炸鸡
+饺子
+汉堡</textarea>
+                <p class="tips">提示：每行输入一个选项，至少需要2个选项才能开始抽奖</p>
+                <button id="spin-btn">开始抽奖</button>
+                <button id="reset-btn">重置转盘</button>
+            </div>
+            
+            <div class="wheel-section">
+                <h2>幸运大转盘</h2>
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <div class="wheel" id="wheel"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2>抽奖结果</h2>
+            <div class="result" id="result">等待抽奖...</div>
+            
+            <div class="history">
+                <h3>历史记录</h3>
+                <div class="history-list" id="history"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 今晚吃什么 - 随机转盘抽奖 | 让选择不再困难</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spin-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const optionsTextarea = document.getElementById('options');
+            const resultElement = document.getElementById('result');
+            const historyElement = document.getElementById('history');
+            
+            let isSpinning = false;
+            let options = [];
+            let history = [];
+            
+            // 初始化转盘
+            initWheel();
+            
+            // 初始化按钮事件
+            spinBtn.addEventListener('click', spinWheel);
+            resetBtn.addEventListener('click', resetWheel);
+            
+            // 初始化转盘
+            function initWheel() {
+                updateOptions();
+                createWheel();
+            }
+            
+            // 更新选项
+            function updateOptions() {
+                const text = optionsTextarea.value.trim();
+                if (text) {
+                    options = text.split('\n').filter(option => option.trim() !== '');
+                } else {
+                    options = ['选项1', '选项2', '选项3', '选项4', '选项5', '选项6'];
+                }
+            }
+            
+            // 创建转盘
+            function createWheel() {
+                wheel.innerHTML = '';
+                
+                if (options.length < 2) {
+                    wheel.innerHTML = '<div style="display: flex; align-items: center; justify-content: center; height: 100%; color: #666;">至少需要2个选项</div>';
+                    return;
+                }
+                
+                const angle = 360 / options.length;
+                const colors = [
+                    '#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', 
+                    '#118AB2', '#EF476F', '#7BDFF2', '#B2F7EF',
+                    '#FFA69E', '#FF9EE0', '#C5C5C5', '#F4A261'
+                ];
+                
+                for (let i = 0; i < options.length; i++) {
+                    const item = document.createElement('div');
+                    item.className = 'wheel-item';
+                    item.textContent = options[i];
+                    item.style.backgroundColor = colors[i % colors.length];
+                    item.style.transform = `rotate(${i * angle}deg) skewY(${90 - angle}deg)`;
+                    
+                    wheel.appendChild(item);
+                }
+            }
+            
+            // 旋转转盘
+            function spinWheel() {
+                if (isSpinning) return;
+                
+                updateOptions();
+                
+                if (options.length < 2) {
+                    alert('请至少输入2个选项！');
+                    return;
+                }
+                
+                createWheel();
+                
+                isSpinning = true;
+                resultElement.textContent = '转盘中...';
+                resultElement.classList.add('spinning');
+                spinBtn.disabled = true;
+                
+                // 随机选择结果
+                const randomIndex = Math.floor(Math.random() * options.length);
+                const selectedOption = options[randomIndex];
+                
+                // 计算旋转角度（多转几圈然后停在选中项）
+                const anglePerItem = 360 / options.length;
+                const targetAngle = 3600 + (360 - (randomIndex * anglePerItem)) - (anglePerItem / 2);
+                
+                // 应用旋转
+                wheel.style.transform = `rotate(${targetAngle}deg)`;
+                
+                // 3秒后显示结果
+                setTimeout(() => {
+                    resultElement.textContent = selectedOption;
+                    resultElement.classList.remove('spinning');
+                    
+                    // 添加到历史记录
+                    history.unshift(selectedOption);
+                    updateHistory();
+                    
+                    isSpinning = false;
+                    spinBtn.disabled = false;
+                }, 3000);
+            }
+            
+            // 重置转盘
+            function resetWheel() {
+                wheel.style.transform = 'rotate(0deg)';
+                resultElement.textContent = '等待抽奖...';
+                resultElement.classList.remove('spinning');
+                history = [];
+                updateHistory();
+            }
+            
+            // 更新历史记录
+            function updateHistory() {
+                historyElement.innerHTML = '';
+                
+                if (history.length === 0) {
+                    historyElement.innerHTML = '<p style="color: #888; text-align: center;">暂无历史记录</p>';
+                    return;
+                }
+                
+                history.forEach((item, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.textContent = `${index + 1}. ${item}`;
+                    historyElement.appendChild(historyItem);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
